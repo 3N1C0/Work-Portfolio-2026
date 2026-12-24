@@ -60,10 +60,10 @@ export default function Academics() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="grid gap-5 md:grid-cols-3"
+        className="grid gap-5 xl:grid-cols-3"
       >
         <GlassPanel className="flex flex-col gap-4 p-6">
-          <h3 className="uppercase tracking-[0.18em]">GPA</h3>
+          <TextArt as="h3" sub text="GPA" />
           <p className="text-4xl leading-none lg:text-5xl">{academic.gpa}</p>
           <p className="text-xs uppercase tracking-[0.18em]">Cumulative · 4.0 Scale</p>
           <p className="text-sm leading-relaxed">
@@ -74,17 +74,17 @@ export default function Academics() {
         </GlassPanel>
 
         <GlassPanel className="flex flex-col gap-4 p-6">
-          <h3 className="uppercase tracking-[0.18em]">Coursework</h3>
+          <TextArt as="h3" sub text="Coursework" />
           <List items={academic.courses} />
         </GlassPanel>
 
         <GlassPanel className="flex flex-col gap-4 p-6">
-          <h3 className="uppercase tracking-[0.18em]">Extracurriculars</h3>
+          <TextArt as="h3" sub text="Extracurriculars" />
           <List items={academic.extracurriculars} />
         </GlassPanel>
 
-        <GlassPanel className="flex flex-col gap-4 p-6 md:col-span-3">
-          <h3 className="uppercase tracking-[0.18em]">Awards</h3>
+        <GlassPanel className="flex flex-col gap-4 p-6 xl:col-span-3">
+          <TextArt as="h3" sub text="Awards" />
           <List items={academic.awards} className="grid sm:grid-cols-2 md:grid-cols-3" />
         </GlassPanel>
       </motion.div>

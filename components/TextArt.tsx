@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ART_ASPECT, compose, lit, settleCell } from '@/lib/textArt'
+import { ART_ASPECT, compose, lit, settleCell, solidCell } from '@/lib/textArt'
 
 interface TextArtProps {
   /** A-Z, 0-9 and & - . , / ( ) : . "\n" forces a line break. */
@@ -9,13 +9,17 @@ interface TextArtProps {
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'span' | 'div'
   /** Largest width of one art column, in CSS px. */
   size?: number
+  /** Small solid-filled lettering for sub-headings. */
+  sub?: boolean
   className?: string
 }
+
+const SUB_SIZE = 3.5
 
 /** Below this column width, multi-word text wraps onto more lines. */
 const MIN_CELL = 5.5
 
-export default function TextArt({ text, as: Tag = 'h2', size = 9, className = '' }: TextArtProps) {
+export default function TextArt({ text, as: Tag = 'h2', sub = false, size = sub ? SUB_SIZE : 9, className = '' }: TextArtProps) {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(0)
@@ -54,27 +58,35 @@ export default function TextArt({ text, as: Tag = 'h2', size = 9, className = ''
     return { lines: arts, cols: Math.max(1, ...arts.map((a) => a[0].length)) }
   }, [text, size, width])
 
-  const cell = width ? Math.min(size, width / cols) : size
+  let cell = width ? Math.min(size, width / cols) : size
+  let ch = cell * ART_ASPECT
+  // sub-headings sit on whole device pixels so their edges stay sharp
+  if (sub && width) {
+    const dpr = window.devicePixelRatio || 1
+    cell = Math.max(1, Math.floor(cell * dpr)) / dpr
+    ch = Math.round(cell * ART_ASPECT * dpr) / dpr
+  }
   const w = cols * cell
-  const h = lines.length * 6 * cell * ART_ASPECT
+  const h = lines.length * 6 * ch
 
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 3)
+    const dpr = window.devicePixelRatio || 1
     canvas.width = Math.ceil(w * dpr)
     canvas.height = Math.ceil(h * dpr)
     ctx.scale(dpr, dpr)
-    const ch = cell * ART_ASPECT
     lines.forEach((art, li) =>
       art.forEach((row, r) =>
         Array.from(row).forEach((c, i) => {
-          if (c !== ' ') settleCell(ctx, c, i * cell, (li * 6 + r) * ch, cell, ch, cell < 9)
+          if (c === ' ') return
+          if (sub) solidCell(ctx, c, i * cell, (li * 6 + r) * ch, cell, ch)
+          else settleCell(ctx, c, i * cell, (li * 6 + r) * ch, cell, ch, cell < 9)
         })
       )
     )
-  }, [lines, cell, w, h])
+  }, [lines, cell, ch, w, h, sub])
 
   return (
     <Tag className={`text-art ${className}`}>

@@ -43,7 +43,7 @@ export default function Skills() {
         {groups.map((g) => (
           <motion.div key={g.category} {...reveal} className="min-w-0">
             <GlassPanel className="flex h-full flex-col gap-5 p-6">
-              <TextArt as="h3" size={6} text={g.category} />
+              <TextArt as="h3" sub text={g.category} />
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 {g.skills.map((s) => (
                   <li key={s}>{s}</li>
@@ -56,7 +56,7 @@ export default function Skills() {
 
       <motion.div {...reveal} className="mt-5">
         <GlassPanel className="flex flex-col items-center gap-5 p-6 text-center">
-          <TextArt as="h3" size={6} text="Certifications" className="w-full [&_canvas]:mx-auto" />
+          <TextArt as="h3" sub text="Certifications" className="w-full [&_canvas]:mx-auto" />
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm">
             {certifications.map((c) => (
               <li key={c}>{c}</li>
