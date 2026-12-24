@@ -20,3 +20,4 @@ The owners' usage terms were not reviewed.
 | GitHub | github-white.png | 4096x3968 | npm `@primer/octicons` 19.44.0, `mark-github-24` (GitHub's own icon set), filled white | Terms: https://github.com/logos |
 | LinkedIn | linkedin.png | 4096x4096 | npm `@iconify-json/logos` 1.2.21, `linkedin-icon` | Blue [in], third-party vector copy. |
 | LinkedIn | linkedin-white.png | 4096x4096 | npm `simple-icons` 9.21.0, `linkedin`, filled white | One-colour white [in], third-party vector copy. |
+| NASA L'SPACE | nasa-lspace.png | small raster | Supplied by the site owner; white background removed | Low resolution. |

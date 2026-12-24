@@ -19,6 +19,7 @@ const logos: Record<string, Logo> = {
   'Redlands Robotics and Drone Club': redlandsGroup,
   'Howmet Aerospace': { src: '/logos/howmet-aerospace.png', alt: 'Howmet Aerospace' },
   Extern: { src: '/logos/extern-black.png', alt: 'Extern', size: 'h-7' },
+  'NASA LSPACE': { src: '/logos/nasa-lspace.png', alt: "NASA L'SPACE", size: 'h-11' },
   // Only a white file exists for this mark, so it is inked black for the plate.
   'SEDS (Students for the Exploration and Development of Space) Redlands Chapter': {
     src: '/logos/seds-white.png',
