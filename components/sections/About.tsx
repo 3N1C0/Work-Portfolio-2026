@@ -37,13 +37,13 @@ export default function About() {
 
           <div className="flex flex-col gap-5 text-[0.95rem] leading-[1.85]">
             <p>
-              I&apos;m currently a student enrolled in the dual degree engineering program at the University of Redlands with a passion for building. I will be receiving a B.A. in Physics and Data Science (double major) from Redlands along with a M.S. in Mechanical Engineering from Washington University in St. Louis after everything is all said and done. I am consistently improving my CAD and FEA workflow as I continue my education, and am well versed in Python for data analytics. Recently, I have been experimenting with AI coding tools like Claude Code and Cursor to expand upon my projects software so I can focus on the physical side of things.
+              I&apos;m currently a student enrolled in the dual degree engineering program at the University of Redlands with a passion for building. I will be receiving a B.A. in Physics and Data Science (double major) from Redlands and am currently applying to graduate programs to pursue a M.S. in Mechanical Engineering. I am consistently improving my CAD and FEA workflow as I continue my education, and am well versed in Python for data analytics. Recently, I have been experimenting with AI coding tools like Claude Code and Cursor to expand upon my project&apos;s software so I can focus on the physical side of things.
             </p>
             <p>
-              I am actively seeking internship and research opportunities for the 2027 year where I can apply my technical skills and leadership experience to real-world challenges at a place looking for someone young to make an impact.
+              I am also currently a Facilities Engineer at Howmet Aerospace as I get to work with a talented team within the component manufacturing sector. I am grateful and blessed to have the opportunity to learn through hands-on experience while I build my theoretical knowledge within the classroom.
             </p>
             <p>
-              Outside of academics and engineering, I love to stay active by running and exercising as I want to live a balanced life. Recently I have taken up gardening as a hobby in my free time to source better ingredients for my meals.
+              Outside of academics and engineering, I love to stay active by exercising as I want to live a balanced life. I am also in the pursuit of learning how to improve my skills as an FPV drone pilot, given that I am studying for the FAA Part 107 License. Bottom line, I love building and learning new concepts but most of all I love sharing my passion for STEM with others around me.
             </p>
           </div>
         </motion.div>
