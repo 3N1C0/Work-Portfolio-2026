@@ -6,10 +6,10 @@ import GlassPanel from '@/components/GlassPanel'
 import TextArt from '@/components/TextArt'
 
 const stats = [
-  { value: '3.8', label: 'GPA' },
+  { value: '3.81', label: 'GPA' },
   { value: '5+', label: 'Projects' },
   { value: '2', label: 'Yrs. Exp.' },
-  { value: '$5k+ Raised', label: 'Club Funds' },
+  { value: '$10k+ Raised', label: 'Club Funds' },
 ]
 
 export default function About() {

@@ -25,9 +25,17 @@ const experiences: { company: string; role: string; period: string; location: st
     location: 'Redlands, CA',
     type: 'Research',
     bullets: [
-      'Developed a RAG workflow to detect missing evidence in NASA technical documents and flag unresolved parts',
-      'Designed targeted retrieval to recover information across unsupported documents within a fixed compute budget',
+      'Conducted research on how to utilize topic chunking for RAG pipelines that streamline access to technical procedures',
+      'Implemented a vector database for a collection of 4151 PDF documents after performing semantic chunking for improved context retention.',
     ],
+  },
+  {
+    company: 'Redlands Data Science Club',
+    role: 'Club Historian',
+    period: 'Aug 2026 – Present',
+    location: 'Redlands, CA',
+    type: 'Club Leadership',
+    bullets: [],
   },
   {
     company: 'Maroon and Grey Student Ambassadors',
@@ -46,7 +54,7 @@ const experiences: { company: string; role: string; period: string; location: st
     bullets: [
       'Designed a hydraulic tool for the plant\'s press end cap repairs to reduce the floor workers needed from 3 to 2',
       'Procured a replacement part of my design for the plant\'s 60 in. Ring Roller through a third-party machine shop',
-      'Reverse-engineered 10 undocumented business assets in Inventor to be used by facilities for future repairs',
+      'Reverse-engineered 15 undocumented business assets in Inventor to be used by facilities for future repairs',
       'Laid out a building relocation for the maintenance team in AutoCAD to maximize a 7000 sq. ft storage space',
     ],
   },
@@ -59,6 +67,7 @@ const experiences: { company: string; role: string; period: string; location: st
     bullets: [
       'Optimizes 3D mesh geometry for successful CNC milling and 3D printing fabrication for various requests',
       'Maintains lab equipment and troubleshoots hardware for 3D Printers, Laser Cutters, and CNC Mills',
+      'Instructs classes to 10+ students, teaching them how to use Virtual Reality equipment for classroom simulations',
     ],
   },
   {
@@ -79,8 +88,9 @@ const experiences: { company: string; role: string; period: string; location: st
     location: 'Redlands, CA',
     type: 'Club Leadership',
     bullets: [
-      'Led the CAD design of a smart GCP (Ground Control Point) to be utilized by faculty when drone mapping areas',
-      'Raised \$5k+ in funding to be utilized for projects including: FPV drones, AI smart cars, and high-powered rockets',
+      'Spearheads design reviews of 3 drone frame iterations to ensure that the press fit and fastener tolerances are correct',
+      'Lead the design of a sponsored smart GCP (Ground Control Point) to be utilized by faculty when drone mapping areas',
+      'Raised \$10k+ in funding to be utilized for projects including: FPV drones, AI smart cars, and high-powered rockets',
     ],
   },
   {

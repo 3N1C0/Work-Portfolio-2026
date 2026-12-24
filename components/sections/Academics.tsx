@@ -5,7 +5,7 @@ import GlassPanel from '@/components/GlassPanel'
 import TextArt from '@/components/TextArt'
 
 const academic = {
-  gpa: '3.8 / 4.0',
+  gpa: '3.81 / 4.0',
   courses: [
     'Calculus I, II, III',
     'Linear Algebra',
@@ -18,6 +18,7 @@ const academic = {
   ],
   extracurriculars: [
     'Maroon and Grey Student Ambassador',
+    'Redlands Data Science Club',
     'Redlands Robotics and Drone Club',
     'SEDS (Students for the Exploration and Development of Space) Redlands Chapter',
     'Hispanic Student Leader',
@@ -27,6 +28,7 @@ const academic = {
     'Town & Gown Scholar',
     'Jack L. Osborn Memorial Scholarship',
     'Wiens Family Scholarship',
+    'Pizza Hut Foundation Scholarship',
     'SBCPOA Scholarship',
     'HSF Scholar',
     "Dean's List",
@@ -64,6 +66,11 @@ export default function Academics() {
           <h3 className="uppercase tracking-[0.18em]">GPA</h3>
           <p className="text-4xl leading-none lg:text-5xl">{academic.gpa}</p>
           <p className="text-xs uppercase tracking-[0.18em]">Cumulative · 4.0 Scale</p>
+          <p className="text-sm leading-relaxed">
+            B.A. Physics, B.A. Data Science, Minor in Mathematics
+            <br />
+            University of Redlands · August 2024 – May 2027
+          </p>
         </GlassPanel>
 
         <GlassPanel className="flex flex-col gap-4 p-6">
