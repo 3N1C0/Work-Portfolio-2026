@@ -13,7 +13,7 @@ Source: [Portfolio_Inspiration.pdf](Portfolio_Inspiration.pdf) (owner's notes an
 - "Projects" heading in the same unicode text art font.
 - Two rows of three (6 cells), evenly spaced, medium-large.
 - Liquid glass backdrop per cell; the project image centred, inset from the cell edge.
-- Hover shows the project's "about" box: charcoal fill, ivory pixelated border.
+- Hover shows the project's "about" box: charcoal fill, square double ivory line border like the titles (replaces the pixelated border in the PDF).
 
 ## Site-wide
 - Body text (anything that is not a header): bold Consolas, ivory.
