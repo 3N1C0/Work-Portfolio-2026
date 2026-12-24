@@ -14,15 +14,28 @@ interface TextArtProps {
   className?: string
 }
 
-const SUB_SIZE = 3.5
+const SUB_SIZE = 3
+
+/**
+ * One cell size for every sub-heading, taken from the viewport and not from the
+ * card: the longest word must fit a full-width card on the narrowest phones.
+ */
+function subSize() {
+  if (typeof window === 'undefined') return SUB_SIZE
+  const vw = document.documentElement.clientWidth
+  const gutter = Math.max(16, Math.min(vw * 0.05, 88)) // .section padding
+  const card = vw < 640 ? 34 : 50 // GlassPanel padding and border
+  return Math.min(SUB_SIZE, (vw - 2 * gutter - card) / compose('EXTRACURRICULARS')[0].length)
+}
 
 /** Below this column width, multi-word text wraps onto more lines. */
 const MIN_CELL = 5.5
 
-export default function TextArt({ text, as: Tag = 'h2', sub = false, size = sub ? SUB_SIZE : 9, className = '' }: TextArtProps) {
+export default function TextArt({ text, as: Tag = 'h2', sub = false, size: maxSize = 9, className = '' }: TextArtProps) {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(0)
+  const size = sub ? subSize() : maxSize
 
   // measure the room offered by the parent of the heading
   useEffect(() => {
@@ -44,8 +57,8 @@ export default function TextArt({ text, as: Tag = 'h2', sub = false, size = sub 
     const lines: string[] = []
     for (const forced of text.split('\n')) {
       let current = ''
-      // keep an ampersand with the word after it
-      for (const word of forced.replace(/& /g, '&\u00a0').split(' ')) {
+      // keep a slash with the word after it
+      for (const word of forced.replace(/\/ /g, '/\u00a0').split(' ')) {
         const next = current ? `${current} ${word}` : word
         if (current && compose(next.replace(/\u00a0/g, ' '))[0].length > room) {
           lines.push(current)

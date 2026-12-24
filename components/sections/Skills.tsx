@@ -14,11 +14,11 @@ const groups = [
     skills: ['Python', 'C++', 'JavaScript', 'ROS2', 'MATLAB', 'SQL', 'Java'],
   },
   {
-    category: 'Data Science & ML',
+    category: 'Data Science / ML',
     skills: ['PyTorch', 'TensorFlow', 'Scikit-learn', 'Pandas', 'NumPy', 'Matplotlib', 'Plotly', 'Jupyter Lab'],
   },
   {
-    category: 'Tools & Platforms',
+    category: 'Tools / Platforms',
     skills: ['Microsoft Excel', 'Git / GitHub', 'Linux', 'LaTeX', 'VS Code', 'Claude Code', 'Obsidian', 'Cursor'],
   },
 ]
@@ -42,7 +42,7 @@ export default function Skills() {
       <div className="grid gap-5 lg:grid-cols-2">
         {groups.map((g) => (
           <motion.div key={g.category} {...reveal} className="min-w-0">
-            <GlassPanel className="flex h-full flex-col gap-5 p-6">
+            <GlassPanel className="flex h-full flex-col gap-5 p-4 sm:p-6">
               <TextArt as="h3" sub text={g.category} />
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 {g.skills.map((s) => (
@@ -55,7 +55,7 @@ export default function Skills() {
       </div>
 
       <motion.div {...reveal} className="mt-5">
-        <GlassPanel className="flex flex-col items-center gap-5 p-6 text-center">
+        <GlassPanel className="flex flex-col items-center gap-5 p-4 text-center sm:p-6">
           <TextArt as="h3" sub text="Certifications" className="w-full [&_canvas]:mx-auto" />
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm">
             {certifications.map((c) => (
