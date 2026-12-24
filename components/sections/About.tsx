@@ -102,7 +102,7 @@ export default function About() {
         >
           <div className="rounded-[calc(1.75rem-6px)] overflow-hidden" style={{ boxShadow: 'inset 0 1px 1px rgba(255,255,227,0.04)' }}>
             <Carousel
-              images={['/about_me/portfolio.jpg', '/about_me/portfolio_b.png', '/about_me/portfolio_c.png']}
+              images={['/about_me/portfolio.JPG', '/about_me/portfolio_b.png', '/about_me/portfolio_c.png']}
               gradient="rgba(170,186,153,0.06)"
               aspectRatio="3/4"
             />
