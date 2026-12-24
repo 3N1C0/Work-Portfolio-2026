@@ -7,11 +7,11 @@ import TextArt from '@/components/TextArt'
 const groups = [
   {
     category: 'Mechanical Engineering',
-    skills: ['SolidWorks', 'Onshape', 'Siemens NX', 'Inventor','AutoCAD','FEA', '3D Printing', 'CNC Milling', 'Laser Cutting'],
+    skills: ['SolidWorks', 'Onshape', 'Siemens NX', 'Inventor','AutoCAD','FEA', '3D Printing', 'CNC Milling', 'Laser Cutting', 'SimScale', 'AirShaper', 'Multimeter', 'Oscilloscope', 'Soldering Iron'],
   },
   {
     category: 'Programming',
-    skills: ['Python', 'C++', 'JavaScript', 'ROS2'],
+    skills: ['Python', 'C++', 'JavaScript', 'ROS2', 'MATLAB', 'SQL', 'Java'],
   },
   {
     category: 'Data Science & ML',
@@ -19,12 +19,11 @@ const groups = [
   },
   {
     category: 'Tools & Platforms',
-    skills: ['Microsoft Excel', 'Git / GitHub', 'Linux', 'LaTeX', 'VS Code', 'Claude Code', 'Obsidian'],
+    skills: ['Microsoft Excel', 'Git / GitHub', 'Linux', 'LaTeX', 'VS Code', 'Claude Code', 'Obsidian', 'Cursor'],
   },
 ]
 
-// FILLER: the repo holds no certifications yet. Replace these with real entries.
-const certifications = ['[Filler] Certification 1', '[Filler] Certification 2', '[Filler] Certification 3']
+const certifications = ['SOLIDWORKS Design Associate (CSWA)', 'MATLAB Onramp', 'The Recreational UAS Safety Test']
 
 const reveal = {
   initial: { opacity: 0, y: 24 },
