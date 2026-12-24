@@ -13,8 +13,7 @@ const conferences = [
       { src: '/logos/nixon-peabody-white.png', alt: 'Nixon Peabody' },
       { src: '/logos/guide-dogs-for-the-blind-white.png', alt: 'Guide Dogs for the Blind' },
     ],
-    // Visited, but no logo file exists: shown as text.
-    named: ['Marin Community Action'],
+    named: [],
     short: 'Spring 2026 Bulldog Trek',
     role: 'Attendee',
     date: 'Feb. 2026',
@@ -24,8 +23,8 @@ const conferences = [
   },
   {
     name: 'Spacevision 2025',
-    logos: [],
-    named: ['Spacevision'],
+    logos: [{ src: '/logos/seds-white.png', alt: 'SEDS USA' }],
+    named: [],
     short: '',
     role: 'Attendee',
     date: 'Nov. 2025',

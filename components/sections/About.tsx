@@ -7,7 +7,6 @@ import TextArt from '@/components/TextArt'
 
 const stats = [
   { value: '3.81', label: 'GPA' },
-  { value: '5+', label: 'Projects' },
   { value: '2', label: 'Yrs. Exp.' },
   { value: '$10k+ Raised', label: 'Club Funds' },
 ]
