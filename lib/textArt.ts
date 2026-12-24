@@ -81,3 +81,15 @@ export function settleCell(ctx: CanvasRenderingContext2D, c: string, x: number, 
   ctx.fillStyle = IVORY
   putCell(ctx, c, x, y, cw, ch, small)
 }
+
+/**
+ * Small sub-heading cell. The ASCII ramp turns to mush at this size, so letter
+ * cells are filled solid; the double-line shadow stays, dimmed.
+ */
+export function solidCell(ctx: CanvasRenderingContext2D, c: string, x: number, y: number, cw: number, ch: number) {
+  ctx.fillStyle = IVORY
+  if (!isBox(c)) return ctx.fillRect(x, y, cw, ch)
+  ctx.globalAlpha = 0.6
+  box(ctx, c, x, y, cw, ch, true)
+  ctx.globalAlpha = 1
+}
