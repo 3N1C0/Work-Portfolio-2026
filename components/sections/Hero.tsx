@@ -1,207 +1,223 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { HEADER_ART } from '@/lib/headerArt'
+import { ART_ASPECT, artFont, isBox, putCell, settleCell, IVORY } from '@/lib/textArt'
 
-const SKILL_TAGS = [
-  'ROS2', 'Python', 'C++', 'FEA', 'SolidWorks',
-  'PyTorch', 'OpenCV', 'KiCAD',
-  'TensorFlow', 'Pandas', 'Onshape', 'LaTeX',
-]
+const BG = '#171717'
+const WHITE = '#ffffff'
+const GREY = '#a9a9b4'
+const RAIN_GLYPHS = '#@%&*+=-:.|QovzxsO'
+const BUILD = 3.6, JITTER = 0.4, FALL = 0.45 // seconds
+const END = BUILD + JITTER + FALL
 
-const HOBBY_TAGS = [
-  'Basketball', 'Philosophy', 'Calisthenics', 'Health', 'History'
-]
+const hash = (a: number, b: number) => {
+  let h = (a * 374761393 + b * 668265263) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
 
-type TagKind = 'skill' | 'hobby'
-const ALL_TAGS: { text: string; kind: TagKind }[] = [
-  ...SKILL_TAGS.map((t) => ({ text: t, kind: 'skill' as const })),
-  ...HOBBY_TAGS.map((t) => ({ text: t, kind: 'hobby' as const })),
-]
+type Block = { a: string[]; x: number; y: number; cw: number; ch: number; w: number; h: number }
+type Cell = { c: string; bi: number; r: number; i: number; x: number; y: number; cw: number; ch: number; start: number; land: number; tail: boolean }
 
+/** Full-screen header: ASCII rain that builds the name layer by layer, bottom up. */
 export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const tagRefs = useRef<(HTMLDivElement | null)[]>([])
-  const nameRef = useRef<HTMLDivElement>(null)
-  const rafRef = useRef<number>(0)
-  const mouseRef = useRef({ x: -9999, y: -9999 })
-  const cleanupRef = useRef<(() => void) | null>(null)
+  const heroRef = useRef<HTMLElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const replayRef = useRef<() => void>(() => {})
+  const [still, setStill] = useState(false)
 
   useEffect(() => {
-    const container = containerRef.current
-    if (!container) return
+    const hero = heroRef.current
+    const cv = canvasRef.current
+    const g = cv?.getContext('2d')
+    const layer = document.createElement('canvas')
+    const lg = layer.getContext('2d')
+    if (!hero || !cv || !g || !lg) return
 
-    let active = true
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let W = 0, H = 0, DPR = 1, next = 0, elapsed = 0, raf = 0
+    let last: number | null = null
+    let visible = true
+    let blocks: Block[] = []
+    let cells: Cell[] = []
+    let rain = { rw: 14, rh: 21, cols: [] as { i: number; v: number; len: number; phase: number; gap: number }[] }
 
-    const init = async () => {
-      // Two frames so the browser has laid out and measured everything
-      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
-      if (!active) return
+    const layout = () => {
+      W = hero.clientWidth
+      H = hero.clientHeight
+      DPR = Math.min(window.devicePixelRatio || 1, 3)
+      cv.width = layer.width = W * DPR
+      cv.height = layer.height = H * DPR
+      lg.setTransform(DPR, 0, 0, DPR, 0, 0)
+      const narrow = W < 760
+      const art = HEADER_ART[narrow ? 'narrow' : 'wide']
+      const cols = (a: string[]) => Math.max(...a.map((r) => r.length))
+      const margin = Math.max(16, Math.min(W * 0.05, 88))
+      const SMALL = 0.68, GAP = narrow ? 0.6 : 1.4, GAP2 = narrow ? 2 : 3, SGAP = 0.8
+      const bigCols = Math.max(cols(art[0]), cols(art[1]))
+      const subCols = Math.max(cols(art[2]), cols(art[3]))
+      const subRows = art[2].length + SGAP + art[3].length
+      const rows = art[0].length + art[1].length + GAP + GAP2 + subRows * SMALL
+      const cw = Math.min((W - 2 * margin) / bigCols, (H - 120) / (rows * ART_ASPECT))
+      const sw = Math.min(cw * SMALL, ((W - 2 * margin) * (narrow ? 0.9 : 1)) / subCols)
+      const ch = cw * ART_ASPECT, sh = sw * ART_ASPECT
+      const total = (art[0].length + art[1].length + GAP + GAP2) * ch + subRows * sh
+      let y = Math.max(16, (H - total) * 0.46)
+      const mk = (a: string[], x: number, top: number, w: number, h: number): Block =>
+        ({ a, x, y: top, cw: w, ch: h, w: cols(a) * w, h: a.length * h })
+      // name on the left, title on the right
+      const b0 = mk(art[0], margin, y, cw, ch); y += b0.h + GAP * ch
+      const b1 = mk(art[1], margin, y, cw, ch); y += b1.h + GAP2 * ch
+      const b2 = mk(art[2], W - margin - cols(art[2]) * sw, y, sw, sh); y += b2.h + SGAP * sh
+      const b3 = mk(art[3], W - margin - cols(art[3]) * sw, y, sw, sh)
+      blocks = [b0, b1, b2, b3]
 
-      const Matter = (await import('matter-js')).default
+      const top = b0.y, bottom = b3.y + b3.h
+      cells = []
+      blocks.forEach((b, bi) =>
+        b.a.forEach((line, r) =>
+          Array.from(line).forEach((c, i) => {
+            if (c === ' ') return
+            const x = b.x + i * b.cw, yy = b.y + r * b.ch
+            const start = ((bottom - yy - b.ch) / (bottom - top)) * BUILD + hash(i + bi * 997, r) * JITTER
+            cells.push({ c, bi, r, i, x, y: yy, cw: b.cw, ch: b.ch, start, land: start + FALL, tail: hash(r + 31, i + bi * 53) < (narrow ? 0.3 : 0.14) })
+          })
+        )
+      )
+      cells.sort((p, q) => p.land - q.land)
+      next = 0
 
-      const W = container.offsetWidth
-      const H = container.offsetHeight
+      const rw = narrow ? 11 : 14, rh = narrow ? 17 : 21
+      rain = { rw, rh, cols: [] }
+      for (let i = 0; i < Math.ceil(W / rw); i++)
+        if (hash(i, 1) < (narrow ? 0.4 : 0.45))
+          rain.cols.push({ i, v: 4 + hash(i, 2) * 8, len: 4 + ((hash(i, 3) * 9) | 0), phase: hash(i, 4) * 200, gap: 8 + hash(i, 5) * 30 })
+    }
 
-      const dims = tagRefs.current.map((el) => ({
-        w: el?.offsetWidth ?? 110,
-        h: el?.offsetHeight ?? 42,
-      }))
-
-      const engine = Matter.Engine.create({ gravity: { x: 0, y: 0 } })
-
-      // Full-viewport bounce area — pills roam freely across the entire hero
-      const wall = { isStatic: true, restitution: 0.92, friction: 0, frictionAir: 0, frictionStatic: 0 }
-      Matter.Composite.add(engine.world, [
-        Matter.Bodies.rectangle(W / 2, H + 25, W * 3, 50, wall),  // floor
-        Matter.Bodies.rectangle(W / 2, -25,    W * 3, 50, wall),  // ceiling
-        Matter.Bodies.rectangle(-25,    H / 2, 50, H * 3, wall),  // left
-        Matter.Bodies.rectangle(W + 25, H / 2, 50, H * 3, wall),  // right
-      ])
-
-      const bodies = dims.map((dim) => {
-        const x = Math.random() * (W - dim.w - 40) + dim.w / 2 + 20
-        const y = Math.random() * (H - dim.h - 40) * 0.7 + dim.h / 2 + 20
-        const b = Matter.Bodies.rectangle(x, y, dim.w, dim.h, {
-          restitution: 0.88,
-          friction: 0.005,
-          frictionAir: 0.003,   // low air drag → pills stay lively longer
-        })
-        Matter.Body.setVelocity(b, {
-          x: (Math.random() - 0.5) * 9,
-          y: (Math.random() - 0.5) * 9,
-        })
-        Matter.Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.05)
-        return b
-      })
-      Matter.Composite.add(engine.world, bodies)
-
-      // Reveal tags
-      tagRefs.current.forEach((el) => { if (el) el.style.opacity = '1' })
-
-      const onMouseMove = (e: MouseEvent) => {
-        const rect = container.getBoundingClientRect()
-        mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-      }
-      window.addEventListener('mousemove', onMouseMove)
-
-      const REPEL_R = 160
-      const REPEL_F = 0.002
-      let lastTime = performance.now()
-
-      const loop = (now: number) => {
-        const delta = Math.min(now - lastTime, 33)
-        lastTime = now
-
-        const mx = mouseRef.current.x
-        const my = mouseRef.current.y
-
-        for (const body of bodies) {
-          const dx = body.position.x - mx
-          const dy = body.position.y - my
-          const dist = Math.hypot(dx, dy)
-          if (dist < REPEL_R && dist > 1) {
-            const f = REPEL_F * (1 - dist / REPEL_R)
-            Matter.Body.applyForce(body, body.position, {
-              x: (dx / dist) * f,
-              y: (dy / dist) * f,
-            })
-          }
+    const drawRain = (t: number) => {
+      const calm = 1 - 0.55 * Math.min(1, Math.max(0, (t - END) / 1.5))
+      const { rw, rh } = rain, rows = Math.ceil(H / rh), pad = rw * 1.5
+      g.font = artFont(rw * 0.43)
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      for (const c of rain.cols) {
+        const span = rows + c.len + c.gap, head = Math.floor((t * c.v + c.phase) % span)
+        const x = c.i * rw
+        for (let k = 0; k < c.len; k++) {
+          const r = head - k
+          if (r < 0 || r >= rows) continue
+          const y = r * rh
+          const behind = blocks.some((b) => x + rw > b.x - pad && x < b.x + b.w + pad && y + rh > b.y - pad && y < b.y + b.h + pad)
+          g.globalAlpha = (k === 0 ? 0.75 : 0.38 * (1 - k / c.len)) * calm * (behind ? 0.16 : 1)
+          g.fillStyle = k === 0 ? WHITE : GREY
+          g.fillText(RAIN_GLYPHS[(hash(c.i, r) * RAIN_GLYPHS.length) | 0], x + rw / 2, y + rh / 2)
         }
-
-        Matter.Engine.update(engine, delta)
-
-        bodies.forEach((body, i) => {
-          const el = tagRefs.current[i]
-          if (!el) return
-          const { w, h } = dims[i]
-          el.style.transform = `translate3d(${body.position.x - w / 2}px,${body.position.y - h / 2}px,0) rotate(${body.angle}rad)`
-        })
-
-        rafRef.current = requestAnimationFrame(loop)
       }
+      g.globalAlpha = 1
+    }
 
-      rafRef.current = requestAnimationFrame(loop)
-
-      cleanupRef.current = () => {
-        window.removeEventListener('mousemove', onMouseMove)
-        cancelAnimationFrame(rafRef.current)
-        Matter.Engine.clear(engine)
-        Matter.Composite.clear(engine.world, false)
+    const render = (t: number) => {
+      g.setTransform(DPR, 0, 0, DPR, 0, 0)
+      g.fillStyle = BG
+      g.fillRect(0, 0, W, H)
+      drawRain(t)
+      while (next < cells.length && cells[next].land + 0.18 <= t) {
+        const d = cells[next++]
+        settleCell(lg, d.c, d.x, d.y, d.cw, d.ch, d.bi >= 2)
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      g.drawImage(layer, 0, 0)
+      g.setTransform(DPR, 0, 0, DPR, 0, 0)
+      for (let n = next; n < cells.length; n++) {
+        const d = cells[n]
+        if (t < d.start) continue
+        const small = d.bi >= 2
+        if (t >= d.land) {
+          g.fillStyle = WHITE // short landing flash
+          putCell(g, d.c, d.x, d.y, d.cw, d.ch, small)
+          continue
+        }
+        if (!d.tail) continue
+        const p = (t - d.start) / FALL, y = d.y - 6 * d.ch * (1 - p)
+        const glyph = (k: number) => RAIN_GLYPHS[(hash(d.i + k, d.r + Math.floor(y / d.ch)) * RAIN_GLYPHS.length) | 0]
+        const fade = Math.min(1, p * 3)
+        g.globalAlpha = 0.85 * fade
+        g.fillStyle = WHITE
+        putCell(g, isBox(d.c) ? '|' : glyph(0), d.x, y, d.cw, d.ch)
+        g.fillStyle = GREY
+        for (let k = 1; k <= 2; k++) {
+          g.globalAlpha = (0.4 - 0.14 * k) * fade
+          putCell(g, glyph(k), d.x, y - k * d.ch, d.cw, d.ch)
+        }
+        g.globalAlpha = 1
       }
     }
 
-    init()
+    const frame = (now: number) => {
+      raf = 0
+      if (last !== null) elapsed += Math.min(0.25, (now - last) / 1000)
+      last = now
+      render(elapsed)
+      schedule()
+    }
+    // the clock only runs while the header is on screen
+    const schedule = () => {
+      if (!raf && visible && !motion.matches) raf = requestAnimationFrame(frame)
+    }
+    const pause = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      last = null
+    }
+    const paint = () => render(motion.matches ? END + 10 : elapsed)
+    const onMotion = () => {
+      setStill(motion.matches)
+      pause()
+      paint()
+      schedule()
+    }
+
+    replayRef.current = () => {
+      elapsed = 0
+      last = null
+      next = 0
+      lg.clearRect(0, 0, W, H)
+    }
+
+    const ro = new ResizeObserver(() => {
+      if (hero.clientWidth === W && hero.clientHeight === H) return
+      layout()
+      paint()
+    })
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) schedule()
+      else pause()
+    })
+    layout()
+    onMotion()
+    ro.observe(hero)
+    io.observe(hero)
+    motion.addEventListener('change', onMotion)
 
     return () => {
-      active = false
-      cleanupRef.current?.()
+      pause()
+      ro.disconnect()
+      io.disconnect()
+      motion.removeEventListener('change', onMotion)
     }
   }, [])
 
   return (
-    <section
-      ref={containerRef}
-      className="relative min-h-[100dvh] overflow-hidden"
-      style={{ background: '#171717' }}
-    >
-      {/* Physics tags */}
-      {ALL_TAGS.map((tag, i) => (
-        <div
-          key={i}
-          ref={(el) => { tagRefs.current[i] = el }}
-          className="absolute top-0 left-0 whitespace-nowrap rounded-full border font-mono pointer-events-none"
-          style={{
-            // ×0.75 of original double size → 18px font, 10px vertical, 24px horizontal
-            fontSize: '18px',
-            padding: '10px 24px',
-            opacity: 0,
-            zIndex: 10,
-            transition: 'opacity 0.4s ease',
-            // Skill tags: dark bg, green border, ivory text
-            // Hobby tags: ivory bg (inverse), dark text
-            color:            tag.kind === 'hobby' ? '#171717'              : '#FFFFE3',
-            backgroundColor:  tag.kind === 'hobby' ? '#FFFFE3'              : 'rgba(23,23,23,0.9)',
-            borderColor:      tag.kind === 'hobby' ? 'rgba(23,23,23,0.18)' : 'rgba(170,186,153,0.38)',
-          }}
-        >
-          {tag.text}
-        </div>
-      ))}
-
-      {/* Hero name — at bottom, always above physics tags visually (z:2 > z:0, tags z:10 float above both) */}
-      <div
-        ref={nameRef}
-        className="absolute bottom-0 left-0 right-0 px-5 pb-6 md:px-10 md:pb-10"
-        style={{ zIndex: 2, pointerEvents: 'auto', userSelect: 'text' }}
-      >
-        <motion.h1
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="font-mono font-extrabold uppercase leading-[0.88] w-full"
-          style={{
-            fontFamily: 'var(--font-jetbrains), "JetBrains Mono", monospace',
-            fontSize: 'clamp(2.8rem, 13vw, 10.5rem)',
-            letterSpacing: '-0.05em',
-            color: '#FFFFE3',
-            pointerEvents: 'auto',
-            userSelect: 'text',
-          }}
-        >
-          Elias Nicolas
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.55 }}
-          className="font-mono text-[10px] mt-3 uppercase tracking-[0.28em]"
-          style={{ color: '#AABA99' }}
-        >
-          Mechanical Engineering · Data Science · Physics
-        </motion.p>
-      </div>
-    </section>
+    <header ref={heroRef} id="top" className="hero" style={{ color: IVORY }}>
+      <h1 className="sr-only">Elias Nicolas, Mechanical Engineer</h1>
+      <canvas ref={canvasRef} aria-hidden="true" />
+      {!still && (
+        <button type="button" className="replay" onClick={() => replayRef.current()}>
+          ↻ replay
+        </button>
+      )}
+    </header>
   )
 }

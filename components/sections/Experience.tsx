@@ -1,11 +1,21 @@
 'use client'
 
 import { motion } from 'framer-motion'
+import GlassPanel from '@/components/GlassPanel'
+import TextArt from '@/components/TextArt'
 
-const FG = '#FFFFE3'
-const FG_MUTED = 'rgba(255,255,227,0.5)'
-const FG_DIM = 'rgba(255,255,227,0.22)'
-const ACCENT = '#AABA99'
+// Real logos only. Organisations without a file show their name as text.
+// `plate` puts a dark-inked logo on an ivory square so it reads on charcoal.
+const logos: Record<string, { src: string; plate?: boolean; showName?: boolean }> = {
+  'University of Redlands': { src: '/logos/university-of-redlands.png', plate: true },
+  'Howmet Aerospace': { src: '/logos/howmet-aerospace.png', plate: true },
+  Extern: { src: '/logos/extern-white.png' },
+  // National SEDS-USA mark, so the chapter name stays visible next to it.
+  'SEDS (Students for the Exploration and Development of Space) Redlands Chapter': {
+    src: '/logos/seds-white.png',
+    showName: true,
+  },
+}
 
 const experiences: { company: string; role: string; period: string; location: string; type: string; bullets: string[] }[] = [
   {
@@ -107,84 +117,54 @@ const experiences: { company: string; role: string; period: string; location: st
 
 export default function Experience() {
   return (
-    <section id="experience" className="py-36 px-4 max-w-5xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+    <section id="experience" className="section">
+      <div className="section-title">
+        <TextArt text="Professional Experience" />
+      </div>
 
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mb-20"
-      >
-        <span
-          className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] font-semibold mb-4"
-          style={{ color: ACCENT, border: '1px solid rgba(170,186,153,0.22)', background: 'rgba(170,186,153,0.06)' }}
-        >
-          Experience
-        </span>
-        <h2 className="font-mono font-semibold" style={{ fontSize: 'clamp(2.2rem,5vw,3.8rem)', color: FG, letterSpacing: '-0.03em' }}>
-          Curation of Campus Involvement and Professional Experience
-        </h2>
-      </motion.div>
-
-      <div className="relative">
-        <div
-          className="absolute left-0 md:left-[11.5rem] top-2 bottom-0 w-px"
-          style={{ background: 'linear-gradient(to bottom, rgba(170,186,153,0.4), rgba(170,186,153,0.08), transparent)' }}
-        />
-
-        <div className="space-y-20">
-          {experiences.map((exp, i) => (
+      <div className="mx-auto flex max-w-4xl flex-col gap-5">
+        {experiences.map((exp) => {
+          const logo = logos[exp.company]
+          const showName = !logo || logo.showName
+          return (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 28 }}
+              key={`${exp.company}-${exp.role}`}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.75, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="relative flex flex-col md:flex-row gap-6 md:gap-0"
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="md:w-[11.5rem] md:text-right md:pr-10 flex-shrink-0 flex md:flex-col gap-3 md:gap-1.5 items-start md:items-end pt-0.5">
-                <div className="font-mono text-[11px]" style={{ color: FG_DIM }}>
-                  {exp.period}
-                </div>
-                <span
-                  className="inline-flex rounded-full px-2.5 py-0.5 text-[9px] uppercase tracking-widest font-semibold"
-                  style={{
-                    color: ACCENT,
-                    background: 'rgba(170,186,153,0.1)',
-                  }}
-                >
-                  {exp.type}
-                </span>
-              </div>
-
-              {/* Timeline dot */}
-              <div
-                className="hidden md:block absolute left-[11.5rem] top-1 w-2.5 h-2.5 rounded-full -translate-x-1/2"
-                style={{ background: ACCENT, boxShadow: '0 0 12px rgba(170,186,153,0.6)' }}
-              />
-
-              <div className="md:pl-12 flex-1">
-                <h3 className="font-mono font-semibold mb-0.5" style={{ fontSize: '1.05rem', color: FG }}>
-                  {exp.role}
+              <GlassPanel as="article" className="p-6 md:p-8">
+                <h3 className="flex flex-wrap items-center gap-x-4 gap-y-2 text-lg leading-snug">
+                  {logo && (
+                    <span
+                      className="flex h-12 flex-shrink-0 items-center px-2"
+                      style={{ background: logo.plate ? 'var(--ivory)' : 'transparent' }}
+                    >
+                      <img src={logo.src} alt={exp.company} className={`${logo.showName ? 'h-11' : 'h-8'} w-auto max-w-[11rem] object-contain`} />
+                    </span>
+                  )}
+                  {showName && <span className="min-w-0">{exp.company} /</span>}
+                  <span className="min-w-0">{exp.role}</span>
                 </h3>
-                <div className="font-mono text-sm font-medium mb-4" style={{ color: ACCENT }}>
-                  {exp.company}
-                  <span className="mx-2" style={{ color: FG_DIM }}>·</span>
-                  <span style={{ color: FG_MUTED }}>{exp.location}</span>
-                </div>
-                <ul className="space-y-2.5">
-                  {exp.bullets.map((b, j) => (
-                    <li key={j} className="flex gap-3 font-mono text-sm leading-relaxed" style={{ color: FG_MUTED }}>
-                      <span className="mt-[0.42rem] flex-shrink-0 w-[5px] h-[5px] rounded-full" style={{ background: ACCENT, flexShrink: 0 }} />
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <p className="mt-2 text-sm">
+                  {exp.period} · {exp.location} · {exp.type}
+                </p>
+
+                {exp.bullets.length > 0 && (
+                  <ul className="mt-5 flex flex-col gap-2.5 text-sm leading-relaxed">
+                    {exp.bullets.map((b) => (
+                      <li key={b} className="flex gap-3">
+                        <span aria-hidden="true">-</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </GlassPanel>
             </motion.div>
-          ))}
-        </div>
+          )
+        })}
       </div>
     </section>
   )
