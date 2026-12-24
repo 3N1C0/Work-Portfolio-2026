@@ -5,7 +5,7 @@ import GlassPanel from '@/components/GlassPanel'
 import TextArt from '@/components/TextArt'
 
 const academic = {
-  gpa: '3.81 / 4.0',
+  gpa: '3.81 / 4.00',
   courses: [
     'Calculus I, II, III',
     'Linear Algebra',
