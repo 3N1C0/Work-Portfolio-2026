@@ -2,6 +2,8 @@
 
 import { motion } from 'framer-motion'
 import Carousel from '@/components/Carousel'
+import GlassPanel from '@/components/GlassPanel'
+import TextArt from '@/components/TextArt'
 
 const stats = [
   { value: '3.8', label: 'GPA' },
@@ -10,103 +12,57 @@ const stats = [
   { value: '$5k+ Raised', label: 'Club Funds' },
 ]
 
-const FG = '#FFFFE3'
-const FG_MUTED = 'rgba(255,255,227,0.5)'
-const FG_DIM = 'rgba(255,255,227,0.25)'
-const ACCENT = '#AABA99'
-const BORDER = 'rgba(255,255,227,0.07)'
-
 export default function About() {
   return (
-    <section id="about" className="py-36 px-4 max-w-7xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="mb-20"
-      >
-        <span
-          className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] font-semibold"
-          style={{ color: ACCENT, border: `1px solid rgba(170,186,153,0.22)`, background: 'rgba(170,186,153,0.06)' }}
-        >
-          About Me
-        </span>
-      </motion.div>
+    <section id="about" className="section">
+      <div className="section-title">
+        <TextArt text="About Me" />
+      </div>
 
-      <div className="grid lg:grid-cols-2 gap-20 items-start">
-        {/* Left: quote, stats, body text */}
-        <div className="space-y-10">
-          <motion.h2
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="font-mono font-light italic leading-[1.15]"
-            style={{ fontSize: 'clamp(1.6rem,3.5vw,2.6rem)', color: FG }}
-          >
-            &ldquo;Do every act of your life as though it were the{' '}
-            <span className="not-italic font-semibold" style={{ color: ACCENT }}>very last act</span>
-            {' '}of your life.&rdquo;
-            <span className="block not-italic text-base mt-4" style={{ color: FG_DIM }}>
-              &mdash; Marcus Aurelius
-            </span>
-          </motion.h2>
-
-          <div className="flex gap-8 md:gap-12">
-            {stats.map((s, i) => (
-              <motion.div
-                key={s.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="font-mono font-semibold leading-none mb-1" style={{ fontSize: '2.2rem', color: ACCENT }}>
-                  {s.value}
-                </div>
-                <div className="text-[10px] uppercase tracking-[0.18em] font-medium" style={{ color: FG_DIM }}>
-                  {s.label}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-5"
-          >
-            <p className="font-mono leading-[1.85] text-[0.88rem]" style={{ color: FG_MUTED }}>
-              I&apos;m currently a student enrolled in the dual degree engineering program at the University of Redlands with a passion for building. I will be receiving a B.A. in Physics and Data Science (double major) from Redlands along with a M.S. in Mechanical Engineering from Washington University in St. Louis after everything is all said and done. I am consistently improving my CAD and FEA workflow as I continue my education, and am well versed in Python for data analytics. Recently, I have been experimenting with AI coding tools like Claude Code and Cursor to expand upon my projects software so I can focus on the physical side of things.
-            </p>
-            <p className="font-mono leading-[1.85] text-[0.88rem]" style={{ color: FG_MUTED }}>
-              I am actively seeking internship and research opportunities for the 2027 year where I can apply my technical skills and leadership experience to real-world challenges at a place looking for someone young to make an impact.
-            </p>
-            <p className="font-mono leading-[1.85] text-[0.88rem]" style={{ color: FG_MUTED }}>
-              Outside of academics and engineering, I love to stay active by running and exercising as I want to live a balanced life. Recently I have taken up gardening as a hobby in my free time to source better ingredients for my meals.
-            </p>
-          </motion.div>
-        </div>
-
-        {/* Right: photo carousel */}
+      <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr]">
         <motion.div
-          initial={{ opacity: 0, y: 32 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.85, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="p-[6px] rounded-[1.75rem] overflow-hidden"
-          style={{ background: 'rgba(255,255,227,0.03)', border: `1px solid ${BORDER}` }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="flex min-w-0 flex-col gap-8 text-left"
         >
-          <div className="rounded-[calc(1.75rem-6px)] overflow-hidden" style={{ boxShadow: 'inset 0 1px 1px rgba(255,255,227,0.04)' }}>
+          <dl className="flex flex-wrap gap-x-10 gap-y-5">
+            {stats.map((s) => (
+              <div key={s.label} className="flex flex-col-reverse gap-1">
+                <dt className="text-xs uppercase tracking-[0.18em]">{s.label}</dt>
+                <dd className="text-3xl leading-none">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="flex flex-col gap-5 text-[0.95rem] leading-[1.85]">
+            <p>
+              I&apos;m currently a student enrolled in the dual degree engineering program at the University of Redlands with a passion for building. I will be receiving a B.A. in Physics and Data Science (double major) from Redlands along with a M.S. in Mechanical Engineering from Washington University in St. Louis after everything is all said and done. I am consistently improving my CAD and FEA workflow as I continue my education, and am well versed in Python for data analytics. Recently, I have been experimenting with AI coding tools like Claude Code and Cursor to expand upon my projects software so I can focus on the physical side of things.
+            </p>
+            <p>
+              I am actively seeking internship and research opportunities for the 2027 year where I can apply my technical skills and leadership experience to real-world challenges at a place looking for someone young to make an impact.
+            </p>
+            <p>
+              Outside of academics and engineering, I love to stay active by running and exercising as I want to live a balanced life. Recently I have taken up gardening as a hobby in my free time to source better ingredients for my meals.
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full max-w-md justify-self-center lg:justify-self-end"
+        >
+          <GlassPanel className="p-3">
             <Carousel
-              images={['/about_me/portfolio.jpg', '/about_me/portfolio_b.png', '/about_me/portfolio_c.png']}
-              gradient="rgba(170,186,153,0.06)"
+              images={['/about_me/portfolio.JPG', '/about_me/portfolio_b.png', '/about_me/portfolio_c.png']}
+              gradient="transparent"
               aspectRatio="3/4"
             />
-          </div>
+          </GlassPanel>
         </motion.div>
       </div>
     </section>

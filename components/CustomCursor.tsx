@@ -3,90 +3,65 @@
 import { useEffect, useState } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 
+/** Square cursor. The native cursor is only hidden while this one is running. */
 export default function CustomCursor() {
+  const [active, setActive] = useState(false)
   const [visible, setVisible] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [clicked, setClicked] = useState(false)
 
   const mouseX = useMotionValue(-200)
   const mouseY = useMotionValue(-200)
-
   const ringX = useSpring(mouseX, { stiffness: 180, damping: 22 })
   const ringY = useSpring(mouseY, { stiffness: 180, damping: 22 })
 
   useEffect(() => {
-    if (window.matchMedia('(hover: none)').matches) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
+    setActive(true)
 
     const onMove = (e: MouseEvent) => {
       mouseX.set(e.clientX)
       mouseY.set(e.clientY)
-      if (!visible) setVisible(true)
+      setVisible(true)
+      // hide the native cursor only once ours is on screen
+      document.documentElement.classList.add('custom-cursor')
     }
-    const onOver = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('a, button, [data-hover]')) setHovered(true)
-    }
-    const onOut = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('a, button, [data-hover]')) setHovered(false)
-    }
+    const onOver = (e: MouseEvent) => setHovered(!!(e.target as HTMLElement).closest('a, button, [data-hover], [data-project]'))
     const onDown = () => setClicked(true)
     const onUp = () => setClicked(false)
     const onLeave = () => setVisible(false)
-    const onEnter = () => setVisible(true)
 
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseover', onOver)
-    window.addEventListener('mouseout', onOut)
     window.addEventListener('mousedown', onDown)
     window.addEventListener('mouseup', onUp)
     document.documentElement.addEventListener('mouseleave', onLeave)
-    document.documentElement.addEventListener('mouseenter', onEnter)
-
     return () => {
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseover', onOver)
-      window.removeEventListener('mouseout', onOut)
       window.removeEventListener('mousedown', onDown)
       window.removeEventListener('mouseup', onUp)
       document.documentElement.removeEventListener('mouseleave', onLeave)
-      document.documentElement.removeEventListener('mouseenter', onEnter)
+      document.documentElement.classList.remove('custom-cursor')
     }
-  }, [mouseX, mouseY, visible])
+  }, [mouseX, mouseY])
+
+  if (!active) return null
 
   return (
     <>
-      {/* Ring */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full"
-        style={{
-          x: ringX,
-          y: ringY,
-          translateX: '-50%',
-          translateY: '-50%',
-          border: '1px solid rgba(170,186,153,0.7)',
-        }}
-        animate={{
-          width: hovered ? 52 : clicked ? 24 : 36,
-          height: hovered ? 52 : clicked ? 24 : 36,
-          opacity: visible ? 1 : 0,
-          backgroundColor: hovered ? 'rgba(170,186,153,0.08)' : 'transparent',
-        }}
+        aria-hidden="true"
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
+        style={{ x: ringX, y: ringY, translateX: '-50%', translateY: '-50%', border: '1px solid rgba(243,236,216,0.7)' }}
+        animate={{ width: hovered ? 48 : clicked ? 22 : 32, height: hovered ? 48 : clicked ? 22 : 32, opacity: visible ? 1 : 0 }}
         transition={{ type: 'spring', stiffness: 350, damping: 26 }}
       />
-      {/* Dot */}
       <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] rounded-full"
-        style={{
-          x: mouseX,
-          y: mouseY,
-          translateX: '-50%',
-          translateY: '-50%',
-          backgroundColor: '#AABA99',
-        }}
-        animate={{
-          width: clicked ? 10 : 5,
-          height: clicked ? 10 : 5,
-          opacity: visible ? 1 : 0,
-        }}
+        aria-hidden="true"
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
+        style={{ x: mouseX, y: mouseY, translateX: '-50%', translateY: '-50%', backgroundColor: '#f3ecd8' }}
+        animate={{ width: clicked ? 10 : 6, height: clicked ? 10 : 6, opacity: visible ? 1 : 0 }}
         transition={{ type: 'spring', stiffness: 500, damping: 28 }}
       />
     </>

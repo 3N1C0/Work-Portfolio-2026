@@ -2,43 +2,12 @@
 
 import { notFound, useParams } from 'next/navigation'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import Navbar from '@/components/Navbar'
+import ScrollProgress from '@/components/ScrollProgress'
 import StatusPill from '@/components/StatusPill'
+import GlassPanel from '@/components/GlassPanel'
+import TextArt from '@/components/TextArt'
 import { projects } from '@/data/projects'
-
-const FG = '#FFFFE3'
-const FG_MUTED = 'rgba(255,255,227,0.5)'
-const FG_DIM = 'rgba(255,255,227,0.22)'
-const ACCENT = '#AABA99'
-
-const EASE = [0.16, 1, 0.3, 1] as const
-
-function Section({ label, heading, body, delay }: { label: string; heading: string; body: string; delay: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: EASE }}
-    >
-      <span
-        className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] font-semibold mb-4"
-        style={{ color: ACCENT, border: '1px solid rgba(170,186,153,0.22)', background: 'rgba(170,186,153,0.06)' }}
-      >
-        {label}
-      </span>
-      <h2
-        className="font-mono font-semibold mb-4"
-        style={{ fontSize: 'clamp(1.4rem,3vw,2rem)', color: FG, letterSpacing: '-0.02em' }}
-      >
-        {heading}
-      </h2>
-      <p className="font-mono text-sm leading-relaxed" style={{ color: FG_MUTED }}>
-        {body}
-      </p>
-    </motion.div>
-  )
-}
 
 export default function ProjectDetail() {
   const params = useParams()
@@ -47,56 +16,69 @@ export default function ProjectDetail() {
 
   if (!project) notFound()
 
+  const sections = [
+    ['Why', project.why],
+    ['How', project.how],
+    ['Results', project.results],
+  ]
+
   return (
-    <main className="relative bg-[#171717] min-h-screen">
+    <>
+      <ScrollProgress />
       <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-36">
-        {/* Back link */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: EASE }}
-        >
-          <Link
-            href="/#projects"
-            className="font-mono text-xs inline-flex items-center gap-2 mb-12 transition-colors duration-300"
-            style={{ color: FG_DIM }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = ACCENT }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = FG_DIM }}
-          >
+      <main className="backdrop min-h-screen">
+        <div className="max-w-3xl mx-auto px-4 pt-24 pb-24">
+          <Link href="/#projects" className="inline-block py-2 mb-8 hover:underline">
             ← Back
           </Link>
-        </motion.div>
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.05, ease: EASE }}
-          className="mb-20 flex flex-col gap-4 items-start"
-        >
-          <h1
-            className="font-mono font-semibold leading-tight"
-            style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)', color: FG, letterSpacing: '-0.03em' }}
-          >
-            {project.title}
-          </h1>
-          <StatusPill status={project.status} />
-        </motion.div>
+          <div className="mb-12 flex flex-col gap-4 items-start">
+            <h1 className="leading-tight" style={{ fontSize: 'clamp(1.8rem,4vw,2.8rem)' }}>
+              {project.title}
+            </h1>
+            <StatusPill status={project.status} />
+            <ul className="tags">
+              {project.tags.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            {project.github && (
+              <a href={project.github} target="_blank" rel="noopener noreferrer" className="underline">
+                GitHub ↗
+              </a>
+            )}
+          </div>
 
-        {/* Sections */}
-        <div className="flex flex-col gap-16">
-          <Section label="Why" heading="Why" body={project.why} delay={0.1} />
+          <div className={`grid gap-4 mb-16 ${project.images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+            {project.images.map((src, i) => (
+              <GlassPanel
+                key={src}
+                as="a"
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                interactive
+                className={`block p-4 ${i === 0 ? 'sm:col-span-full' : ''}`}
+              >
+                <img src={src} alt={`${project.title}, image ${i + 1}`} className="w-full h-auto max-h-[520px] object-contain" />
+              </GlassPanel>
+            ))}
+          </div>
 
-          <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,227,0.06)' }} />
-
-          <Section label="How" heading="How" body={project.how} delay={0.18} />
-
-          <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,227,0.06)' }} />
-
-          <Section label="Results" heading="Results" body={project.results} delay={0.26} />
+          <div className="flex flex-col gap-10">
+            {sections.map(([heading, body]) => (
+              <section key={heading}>
+                <div className="mb-5">
+                  <TextArt text={heading} size={6} />
+                </div>
+                <GlassPanel className="p-5 sm:p-7">
+                  <p className="leading-relaxed">{body}</p>
+                </GlassPanel>
+              </section>
+            ))}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   )
 }
