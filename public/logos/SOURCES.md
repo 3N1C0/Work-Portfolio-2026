@@ -11,6 +11,7 @@ The owners' usage terms were not reviewed.
 | NASA (insignia) | nasa-insignia.png | 4096x3369 | https://www.nasa.gov/wp-content/themes/nasa/assets/images/nasa-logo.svg | Restricted use: https://www.nasa.gov/nasa-brand-center/ |
 | NASA (worm) | nasa-worm.png | 4096x1201 | npm `simple-icons` 16.41.0, `nasa`, listed brand colour #E03C31 | Restricted use. Neither NASA file is the L'SPACE program logo. |
 | Extern | extern-white.png | 4096x994 | https://www.extern.com/home/home-ab-test/images/brand/extern_primary_white.svg | Official white version. |
+| Extern | extern-black.png | 4096x934 | https://www.extern.com/home/home-ab-test/images/brand/extern_primary_black.svg | Official black version, used on the ivory plate. |
 | SEDS-USA | seds-white.png | 4096x2823 | https://spacevision.seds.org/images/logos/seds-logo-white.svg | Official white version. National SEDS, not the Redlands chapter. Terms: https://seds.org/logo-rights/ |
 | Esri | esri.png | 4096x2072 | https://www.esri.com/content/dam/esrisites/en-us/common/favicon/esri-favicon.svg | Wordmark in the file's own dark-mode colour #00a0ff. Not a DevSummit event mark. |
 | Stripe | stripe.png | 4096x1753 | npm `@iconify-json/logos` 1.2.21, `stripe` | Third-party vector copy. |

@@ -4,16 +4,27 @@ import { motion } from 'framer-motion'
 import GlassPanel from '@/components/GlassPanel'
 import TextArt from '@/components/TextArt'
 
-// Real logos only. Organisations without a file show their name as text.
-// `plate` puts a dark-inked logo on an ivory square so it reads on charcoal.
-const logos: Record<string, { src: string; plate?: boolean; showName?: boolean }> = {
-  'University of Redlands': { src: '/logos/university-of-redlands.png', plate: true },
-  'Howmet Aerospace': { src: '/logos/howmet-aerospace.png', plate: true },
-  Extern: { src: '/logos/extern-white.png' },
-  // National SEDS-USA mark, so the chapter name stays visible next to it.
+// Real logos only, each on the same ivory plate. `orgOnLine2` keeps the organisation
+// named when the logo alone does not identify it.
+type Logo = { src: string; alt: string; orgOnLine2?: boolean; ink?: boolean }
+
+const redlands = { src: '/logos/university-of-redlands.png', alt: 'University of Redlands' }
+const redlandsGroup: Logo = { ...redlands, orgOnLine2: true }
+
+const logos: Record<string, Logo> = {
+  'University of Redlands': redlands,
+  'Redlands Data Science Club': redlandsGroup,
+  'Maroon and Grey Student Ambassadors': redlandsGroup,
+  'University of Redlands Makerspace': redlandsGroup,
+  'Redlands Robotics and Drone Club': redlandsGroup,
+  'Howmet Aerospace': { src: '/logos/howmet-aerospace.png', alt: 'Howmet Aerospace' },
+  Extern: { src: '/logos/extern-black.png', alt: 'Extern' },
+  // Only a white file exists for this mark, so it is inked black for the plate.
   'SEDS (Students for the Exploration and Development of Space) Redlands Chapter': {
     src: '/logos/seds-white.png',
-    showName: true,
+    alt: 'SEDS USA',
+    ink: true,
+    orgOnLine2: true,
   },
 }
 
@@ -135,7 +146,6 @@ export default function Experience() {
       <div className="mx-auto flex max-w-4xl flex-col gap-5">
         {experiences.map((exp) => {
           const logo = logos[exp.company]
-          const showName = !logo || logo.showName
           return (
             <motion.div
               key={`${exp.company}-${exp.role}`}
@@ -146,18 +156,25 @@ export default function Experience() {
             >
               <GlassPanel as="article" className="p-6 md:p-8">
                 <h3 className="flex flex-wrap items-center gap-x-4 gap-y-2 text-lg leading-snug">
-                  {logo && (
+                  {logo ? (
                     <span
-                      className="flex h-12 flex-shrink-0 items-center px-2"
-                      style={{ background: logo.plate ? 'var(--ivory)' : 'transparent' }}
+                      className="flex h-12 w-44 flex-shrink-0 items-center justify-center px-2"
+                      style={{ background: 'var(--ivory)' }}
                     >
-                      <img src={logo.src} alt={exp.company} className={`${logo.showName ? 'h-11' : 'h-8'} w-auto max-w-[11rem] object-contain`} />
+                      <img
+                        src={logo.src}
+                        alt={logo.alt}
+                        className={`${logo.ink ? 'h-12' : 'h-9'} w-full object-contain`}
+                        style={logo.ink ? { filter: 'brightness(0)' } : undefined}
+                      />
                     </span>
+                  ) : (
+                    <span className="min-w-0">{exp.company} /</span>
                   )}
-                  {showName && <span className="min-w-0">{exp.company} /</span>}
                   <span className="min-w-0">{exp.role}</span>
                 </h3>
                 <p className="mt-2 text-sm">
+                  {logo?.orgOnLine2 && `${exp.company} · `}
                   {exp.period} · {exp.location} · {exp.type}
                 </p>
 
