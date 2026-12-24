@@ -6,7 +6,7 @@ import TextArt from '@/components/TextArt'
 
 // Real logos only, each on the same ivory plate. `orgOnLine2` keeps the organisation
 // named when the logo alone does not identify it.
-type Logo = { src: string; alt: string; orgOnLine2?: boolean; ink?: boolean }
+type Logo = { src: string; alt: string; orgOnLine2?: boolean; ink?: boolean; size?: string }
 
 const redlands = { src: '/logos/university-of-redlands.png', alt: 'University of Redlands' }
 const redlandsGroup: Logo = { ...redlands, orgOnLine2: true }
@@ -18,7 +18,7 @@ const logos: Record<string, Logo> = {
   'University of Redlands Makerspace': redlandsGroup,
   'Redlands Robotics and Drone Club': redlandsGroup,
   'Howmet Aerospace': { src: '/logos/howmet-aerospace.png', alt: 'Howmet Aerospace' },
-  Extern: { src: '/logos/extern-black.png', alt: 'Extern' },
+  Extern: { src: '/logos/extern-black.png', alt: 'Extern', size: 'h-7' },
   // Only a white file exists for this mark, so it is inked black for the plate.
   'SEDS (Students for the Exploration and Development of Space) Redlands Chapter': {
     src: '/logos/seds-white.png',
@@ -164,7 +164,7 @@ export default function Experience() {
                       <img
                         src={logo.src}
                         alt={logo.alt}
-                        className={`${logo.ink ? 'h-12' : 'h-9'} w-full object-contain`}
+                        className={`${logo.size ?? (logo.ink ? 'h-12' : 'h-9')} w-full object-contain`}
                         style={logo.ink ? { filter: 'brightness(0)' } : undefined}
                       />
                     </span>
