@@ -59,7 +59,7 @@ const experiences: { company: string; role: string; period: string; location: st
   },
   {
     company: 'Howmet Aerospace',
-    role: 'Mechanical Engineering Intern',
+    role: 'Facilities Engineer',
     period: 'June 2026 – Present',
     location: 'Fontana, CA',
     type: 'Internship',
