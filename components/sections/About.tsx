@@ -57,7 +57,7 @@ export default function About() {
         >
           <GlassPanel className="p-3">
             <Carousel
-              images={['/about_me/portfolio.JPG', '/about_me/portfolio_b.png', '/about_me/portfolio_c.png']}
+              images={['/about_me/portfolio.JPG', '/about_me/portfolio_b.png']}
               gradient="transparent"
               aspectRatio="3/4"
             />
