@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 const links = [
+  { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
-  { id: 'about', label: 'About' },
   { id: 'academics', label: 'Academics' },
   { id: 'conferences', label: 'Conferences' },
   { id: 'skills', label: 'Skills' },

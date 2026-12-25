@@ -16,9 +16,9 @@ export default function Home() {
       <Navbar />
       <Hero />
       <main className="backdrop">
+        <About />
         <Projects />
         <Experience />
-        <About />
         <Academics />
         <Conferences />
         <Skills />
